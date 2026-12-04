@@ -2,6 +2,8 @@
 
 Measured results only. Values are mean ± sample standard deviation over seeds unless noted.
 Test numbers come from one evaluation per seed of the best-validation-macro-F1 checkpoint.
+Use the [November 21 results](#final-corrected-experiments-november-21-2026) for the
+final paper. The November 1 and 6 results below record earlier runs.
 The runs were made in our private development repo, so the Git commits cited below refer to
 that history, not this one.
 
@@ -175,21 +177,22 @@ figure from these runs.
 
 ## Final corrected experiments (November 21, 2026)
 
-Source: Rivanna analysis job 23273932.
-Test set: 1,068 clips.
-Random seeds: 42, 43, 44.
+Rivanna analysis job `23273932` used the corrected pretraining pipeline at commit
+`878c9ba`, on CUDA. All arms used the same split and training seeds 42, 43 and 44.
+The classification checkpoints were selected by validation macro F1. The test set
+has 1,068 clips.
 
-The following results are from the team's subsequent full
-experimental pipeline, following correction of the earlier
-masked-pretraining leakage issue.
+### Final test results (%, mean ± sample SD)
 
-### Final test results (mean +/- sample SD across three seeds)
-
-| Model | Accuracy | Macro F1 |
-|---|---|---|
-| MT1-dropout | 0.9376 +/- 0.0042 | 0.9336 +/- 0.0056 |
-| MSTD | 0.9423 +/- 0.0085 | 0.9388 +/- 0.0082 |
-| MVA | 0.9469 +/- 0.0005 | 0.9424 +/- 0.0015 |
+| Model | Accuracy | Macro F1 | Mean per-class accuracy |
+|---|---:|---:|---:|
+| MB0 | 90.20 ± 0.52 | 89.82 ± 0.60 | 90.08 ± 0.44 |
+| MT0 | 93.29 ± 0.84 | 92.95 ± 0.83 | 93.16 ± 0.80 |
+| MT1 | 93.66 ± 0.84 | 93.33 ± 0.87 | 93.41 ± 0.80 |
+| MT1-dropout | 93.76 ± 0.42 | 93.36 ± 0.56 | 93.47 ± 0.45 |
+| MSTD | 94.23 ± 0.85 | 93.88 ± 0.82 | 93.93 ± 0.76 |
+| MVA | 94.69 ± 0.05 | 94.24 ± 0.15 | 94.36 ± 0.11 |
+| V1 | 65.26 ± 0.43 | 63.94 ± 0.68 | 64.29 ± 0.66 |
 
 ### RQ2: Visibility-aware pretraining
 
@@ -199,26 +202,50 @@ MVA improves mean test accuracy by 1.03 percentage points.
 RQ2b compares MVA with standard masked pretraining (MSTD).
 MVA improves mean test accuracy by 0.46 percentage points.
 
-Paired McNemar tests were significant in only one of three
-matched seeds for each comparison. These findings suggest
-modest improvements, but not consistent statistical significance
-across all three seeds.
+At the nominal 0.05 threshold, one of three matched seeds showed a significant
+difference in each comparison (seed 43 for RQ2a, seed 44 for RQ2b).
 
-### Interpretation
+### Visibility dropout control on the clean test set
 
-MVA achieves the highest mean test accuracy and macro F1
-among the five principal models. Under controlled occlusion,
-the advantage over standard pretraining is modest, particularly
-when contiguous spans of joints are hidden.
+Exact two-sided McNemar tests pair the 1,068 clip IDs and targets for each seed.
+The discordant counts report clips classified correctly by just one model.
 
-The final analysis archive should be retained alongside the
-reported results so that per-seed metrics and occlusion
-comparisons remain auditable.
+| Seed | Only MT1 correct | Only MT1-dropout correct | p |
+|---|---:|---:|---:|
+| 42 | 10 | 10 | 1.000 |
+| 43 | 15 | 22 | 0.324 |
+| 44 | 17 | 13 | 0.585 |
+
+The clean-test comparison had no significant difference at the nominal 0.05 threshold
+in any seed.
+
+Run the control test against the archived evaluation folders from a shell that supports
+brace expansion:
+
+```bash
+python scripts/mcnemar.py --a MT1 outputs/rivanna/mt1_transformer_vis_s{42,43,44}-test \
+  --b MT1-dropout outputs/rivanna/mt1_vis_dropout_s{42,43,44}-test
+```
+
+### Natural occlusion
+
+Test accuracy (%, mean ± sample SD over seeds). Clips were ranked within each
+class by the fraction of invisible joints in the 32 sampled frames.
+
+| Model | Low (360 clips) | Medium (358 clips) | High (350 clips) |
+|---|---:|---:|---:|
+| MB0 | 94.44 ± 0.56 | 93.30 ± 0.48 | 82.67 ± 0.87 |
+| MT0 | 96.11 ± 0.28 | 95.16 ± 1.38 | 88.48 ± 1.00 |
+| MT1 | 96.57 ± 0.42 | 96.65 ± 0.28 | 87.62 ± 1.94 |
+| MT1-dropout | 96.67 ± 1.27 | 96.28 ± 0.43 | 88.19 ± 0.72 |
+| MSTD | 96.39 ± 0.00 | 97.21 ± 1.01 | 88.95 ± 1.72 |
+| MVA | 96.85 ± 0.70 | 97.21 ± 1.22 | 89.90 ± 0.72 |
+| V1 | 56.02 ± 1.63 | 75.14 ± 2.01 | 64.67 ± 1.47 |
 
 ### Controlled random occlusion
 
 Test accuracy (%), mean over seeds 42, 43, 44.
-Additional hiding of originally visible joint-frame observations.
+Additional hiding of originally visible joint-frame observations with occlusion seed 0.
 
 | Hidden | MB0 | MT0 | MT1 | MT1-dropout | MSTD | MVA |
 |---|---:|---:|---:|---:|---:|---:|
@@ -232,7 +259,7 @@ Additional hiding of originally visible joint-frame observations.
 ### Controlled contiguous-span occlusion
 
 Test accuracy (%), mean over seeds 42, 43, 44.
-Contiguous joint occlusions of 8-16 frames.
+Contiguous occlusion of one joint for 8–16 frames at a time with occlusion seed 0.
 
 | Hidden | MB0 | MT0 | MT1 | MT1-dropout | MSTD | MVA |
 |---|---:|---:|---:|---:|---:|---:|
@@ -245,17 +272,17 @@ Contiguous joint occlusions of 8-16 frames.
 
 ### Occlusion findings
 
-MVA achieved the highest average accuracy on the unoccluded
-test set, but its advantage over standard masked pretraining
-was modest under controlled occlusion.
+MVA had the highest mean clean-test accuracy. At 50% span hiding, MVA reached
+83.43% and MSTD reached 82.90%. MT1 fell from 93.66% on the clean test set to
+77.62% at 50% span hiding. MT1-dropout reached 84.80% under that same condition,
+a 7.18 percentage-point gap. These occlusion comparisons are descriptive.
 
-MT1 was particularly sensitive to sustained occlusion,
-falling from 93.7% accuracy to 77.6% at 50% span masking.
-MT1-dropout achieved 84.8% under that same condition.
+The [single-frame](final-results/occlusion_frames.json) and
+[contiguous-span](final-results/occlusion_spans.json) JSON files contain the verified test
+accuracy means and sample standard deviations from the November 21 sweeps. The
+figure can be regenerated from these summaries with Matplotlib installed.
 
-These results suggest that exposure to visibility dropout
-during training may improve robustness to changing visibility
-patterns. This remains a separate intervention from
-visibility-aware masked pretraining.
-
-Source: Rivanna analysis job 23273932.
+```bash
+python scripts/plot_results.py occlusion-panels docs/final-results/occlusion_frames.json \
+  docs/final-results/occlusion_spans.json --output outputs/figures/occlusion_final
+```
