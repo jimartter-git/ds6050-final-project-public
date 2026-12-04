@@ -168,7 +168,94 @@ accuracy 0.9170, macro F1 0.9185). Tertile and controlled-occlusion results for 
 
 MSTD and MVA were also run end to end as a pipeline check, before pretraining refilled
 naturally missing joints from unmasked observations only. A masked target could then reach
-the input through neighbouring frames, so those numbers are not reported.
+the input through neighboring frames, so those numbers are not reported.
 
 `scripts/plot_results.py` draws the seed-42 training curves and the controlled-occlusion
 figure from these runs.
+
+## Final corrected experiments (November 21, 2026)
+
+Source: Rivanna analysis job 23273932.
+Test set: 1,068 clips.
+Random seeds: 42, 43, 44.
+
+The following results are from the team's subsequent full
+experimental pipeline, following correction of the earlier
+masked-pretraining leakage issue.
+
+### Final test results (mean +/- sample SD across three seeds)
+
+| Model | Accuracy | Macro F1 |
+|---|---|---|
+| MT1-dropout | 0.9376 +/- 0.0042 | 0.9336 +/- 0.0056 |
+| MSTD | 0.9423 +/- 0.0085 | 0.9388 +/- 0.0082 |
+| MVA | 0.9469 +/- 0.0005 | 0.9424 +/- 0.0015 |
+
+### RQ2: Visibility-aware pretraining
+
+RQ2a compares MVA with the supervised MT1 model.
+MVA improves mean test accuracy by 1.03 percentage points.
+
+RQ2b compares MVA with standard masked pretraining (MSTD).
+MVA improves mean test accuracy by 0.46 percentage points.
+
+Paired McNemar tests were significant in only one of three
+matched seeds for each comparison. These findings suggest
+modest improvements, but not consistent statistical significance
+across all three seeds.
+
+### Interpretation
+
+MVA achieves the highest mean test accuracy and macro F1
+among the five principal models. Under controlled occlusion,
+the advantage over standard pretraining is modest, particularly
+when contiguous spans of joints are hidden.
+
+The final analysis archive should be retained alongside the
+reported results so that per-seed metrics and occlusion
+comparisons remain auditable.
+
+### Controlled random occlusion
+
+Test accuracy (%), mean over seeds 42, 43, 44.
+Additional hiding of originally visible joint-frame observations.
+
+| Hidden | MB0 | MT0 | MT1 | MT1-dropout | MSTD | MVA |
+|---|---:|---:|---:|---:|---:|---:|
+| 0% | 90.2 | 93.3 | 93.7 | 93.8 | 94.2 | 94.7 |
+| 10% | 89.9 | 93.0 | 93.4 | 93.6 | 94.0 | 94.6 |
+| 20% | 89.8 | 92.9 | 92.7 | 93.5 | 93.8 | 94.1 |
+| 30% | 89.9 | 92.8 | 91.9 | 93.5 | 93.4 | 93.9 |
+| 40% | 89.7 | 92.7 | 90.2 | 93.5 | 93.0 | 93.4 |
+| 50% | 89.3 | 92.5 | 88.1 | 93.3 | 92.5 | 92.8 |
+
+### Controlled contiguous-span occlusion
+
+Test accuracy (%), mean over seeds 42, 43, 44.
+Contiguous joint occlusions of 8-16 frames.
+
+| Hidden | MB0 | MT0 | MT1 | MT1-dropout | MSTD | MVA |
+|---|---:|---:|---:|---:|---:|---:|
+| 0% | 90.2 | 93.3 | 93.7 | 93.8 | 94.2 | 94.7 |
+| 10% | 89.0 | 93.0 | 92.5 | 93.0 | 93.2 | 94.3 |
+| 20% | 87.5 | 92.0 | 89.8 | 91.6 | 92.1 | 92.3 |
+| 30% | 85.5 | 90.5 | 87.3 | 90.3 | 90.1 | 90.5 |
+| 40% | 83.0 | 88.5 | 83.1 | 87.9 | 87.4 | 87.8 |
+| 50% | 79.3 | 84.7 | 77.6 | 84.8 | 82.9 | 83.4 |
+
+### Occlusion findings
+
+MVA achieved the highest average accuracy on the unoccluded
+test set, but its advantage over standard masked pretraining
+was modest under controlled occlusion.
+
+MT1 was particularly sensitive to sustained occlusion,
+falling from 93.7% accuracy to 77.6% at 50% span masking.
+MT1-dropout achieved 84.8% under that same condition.
+
+These results suggest that exposure to visibility dropout
+during training may improve robustness to changing visibility
+patterns. This remains a separate intervention from
+visibility-aware masked pretraining.
+
+Source: Rivanna analysis job 23273932.
