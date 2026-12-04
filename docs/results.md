@@ -277,10 +277,12 @@ MVA had the highest mean clean-test accuracy. At 50% span hiding, MVA reached
 77.62% at 50% span hiding. MT1-dropout reached 84.80% under that same condition,
 a 7.18 percentage-point gap. These occlusion comparisons are descriptive.
 
-Regenerate the paper figure from the two sweep summaries produced by
-`scripts/rivanna/03_analyze.sbatch`:
+The [single-frame](final-results/occlusion_frames.json) and
+[contiguous-span](final-results/occlusion_spans.json) JSON files contain the verified test
+accuracy means and sample standard deviations from the November 21 sweeps. The
+figure can be regenerated from these summaries with Matplotlib installed.
 
 ```bash
-python scripts/plot_results.py occlusion-panels outputs/rivanna/analysis/occlusion_frames.json \
-  outputs/rivanna/analysis/occlusion_spans.json --output outputs/figures/occlusion_final
+python scripts/plot_results.py occlusion-panels docs/final-results/occlusion_frames.json \
+  docs/final-results/occlusion_spans.json --output outputs/figures/occlusion_final
 ```

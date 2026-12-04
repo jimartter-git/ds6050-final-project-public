@@ -20,8 +20,9 @@ up when joints are hidden on purpose at test time.
 | MVA | MT1 pretrained masking only visible joints, then fine-tuned | x, y, v, m |
 | V1 | visibility-only diagnostic | v |
 
-Measured results are in [docs/results.md](docs/results.md); what each comparison tests is in
-[docs/experiments.md](docs/experiments.md).
+See the [final results](docs/results.md#final-corrected-experiments-november-21-2026) for
+the November 21 test set, paired comparisons and occlusion sweeps. The
+[experiment definitions](docs/experiments.md) explain each comparison.
 
 ## Setup
 
