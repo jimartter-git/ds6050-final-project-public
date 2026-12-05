@@ -270,12 +270,28 @@ Contiguous occlusion of one joint for 8–16 frames at a time with occlusion see
 | 40% | 83.0 | 88.5 | 83.1 | 87.9 | 87.4 | 87.8 |
 | 50% | 79.3 | 84.7 | 77.6 | 84.8 | 82.9 | 83.4 |
 
+### MT1 vs MT1-dropout: McNemar test under 50% span occlusion
+
+Exact two-sided McNemar tests compared matched predictions on the same 1,068 test clips for each seed, using the saved November 21 results.
+
+| Seed | MT1 accuracy | MT1-dropout accuracy | Only MT1 correct | Only MT1-dropout correct | p-value |
+|---|---:|---:|---:|---:|---:|
+| 42 | 77.62% | 84.74% | 36 | 112 | 2.841e-10 |
+| 43 | 77.62% | 84.64% | 26 | 101 | 1.244e-11 |
+| 44 | 77.62% | 85.02% | 28 | 107 | 4.437e-12 |
+
+MT1-dropout improved mean accuracy by 7.18 percentage points over MT1 at 50% contiguous-span occlusion. The paired differences were statistically significant in all three seeds (p < 0.001). This contrasts with the clean-test McNemar comparisons, where none of the three seeds showed a significant difference.
+
+Tests were run with `scripts/mcnemar.py` on the archived predictions from Rivanna job 23273932. Seeds were analyzed separately rather than pooled.
+
 ### Occlusion findings
 
 MVA had the highest mean clean-test accuracy. At 50% span hiding, MVA reached
 83.43% and MSTD reached 82.90%. MT1 fell from 93.66% on the clean test set to
 77.62% at 50% span hiding. MT1-dropout reached 84.80% under that same condition,
-a 7.18 percentage-point gap. These occlusion comparisons are descriptive.
+a 7.18 percentage-point gap. The comparisons across all models are descriptive,
+except for MT1 versus MT1-dropout at 50% span occlusion, which was also evaluated
+using paired McNemar tests as reported above.
 
 The [single-frame](final-results/occlusion_frames.json) and
 [contiguous-span](final-results/occlusion_spans.json) JSON files contain the verified test
